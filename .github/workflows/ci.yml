@@ -20,6 +20,8 @@ jobs:
           if ($errs.Count -gt 0) { $errs | Format-Table; exit 1 }
           foreach ($f in Get-ChildItem bucket/*.json) {
             $j = Get-Content -Raw $f.FullName | ConvertFrom-Json
-            if (-not $j.version -or -not $j.url -or -not $j.hash) { throw "Invalid manifest $($f.Name)" }
+            $url = if ($j.url) { $j.url } elseif ($j.architecture -and $j.architecture.'64bit') { $j.architecture.'64bit'.url } else { $null }
+            $hash = if ($j.hash) { $j.hash } elseif ($j.architecture -and $j.architecture.'64bit') { $j.architecture.'64bit'.hash } else { $null }
+            if (-not $j.version -or -not $url -or -not $hash) { throw "Invalid manifest $($f.Name)" }
           }
           Write-Host "ALL SCOOP MANIFESTS & INSTALL.PS1 AST VALID"
