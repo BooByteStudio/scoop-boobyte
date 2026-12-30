@@ -122,6 +122,17 @@ function Write-Info([string]$Msg)  { Write-Host "[INFO] $Msg" -ForegroundColor C
 function Write-Pass([string]$Msg)  { Write-Host "[PASS] $Msg" -ForegroundColor Green }
 function Write-WarnLine([string]$Msg) { Write-Host "[WARN] $Msg" -ForegroundColor Yellow }
 
+function Test-ShouldProceed([string]$Target, [string]$Action) {
+    if ($null -eq $PSCmdlet) {
+        if ($WhatIfPreference) {
+            Write-Host "What if: Performing the operation `"$Action`" on target `"$Target`"."
+            return $false
+        }
+        return $true
+    }
+    return $PSCmdlet.ShouldProcess($Target, $Action)
+}
+
 function Get-FileSha256Hex([string]$FilePath) {
     if ($WhatIfPreference) {
         $sha = [System.Security.Cryptography.SHA256]::Create()
@@ -249,7 +260,7 @@ function Install-VoxWhisperModel([string]$ModelsDir, [switch]$Force) {
         Write-WarnLine "Existing Vox model SHA-256 differed; refreshing cleanly."
     }
 
-    if ($PSCmdlet.ShouldProcess($modelPath, "Download & verify Whisper $($VoxBaseModel.FileName) ($($VoxBaseModel.SizeMb) MB)")) {
+    if (Test-ShouldProceed -Target $modelPath -Action "Download & verify Whisper $($VoxBaseModel.FileName) ($($VoxBaseModel.SizeMb) MB)") {
         if (-not (Test-Path -LiteralPath $ModelsDir)) {
             New-Item -ItemType Directory -Path $ModelsDir -Force | Out-Null
         }
@@ -319,7 +330,7 @@ foreach ($appId in $selectedApps) {
     Write-Host ""
     Write-Info ("Preparing {0} v{1} -> {2}" -f $spec.DisplayName, $spec.Version, $targetDir)
 
-    if ($PSCmdlet.ShouldProcess($targetDir, "Download, verify SHA-256 ($($spec.Sha256)), and install $($spec.DisplayName) v$($spec.Version)")) {
+    if (Test-ShouldProceed -Target $targetDir -Action "Download, verify SHA-256 ($($spec.Sha256)), and install $($spec.DisplayName) v$($spec.Version)") {
         $stageTemp = Join-Path ([System.IO.Path]::GetTempPath()) ("boobyte-install-" + [guid]::NewGuid().ToString('N'))
         New-Item -ItemType Directory -Path $stageTemp -Force | Out-Null
         try {
@@ -380,7 +391,7 @@ foreach ($appId in $selectedApps) {
 
 if ($Launch -and $installedTargets.Count -gt 0) {
     foreach ($t in $installedTargets) {
-        if ($PSCmdlet.ShouldProcess($t, 'Launch installed BooByte application')) {
+        if (Test-ShouldProceed -Target $t -Action 'Launch installed BooByte application') {
             Start-Process -FilePath $t -WorkingDirectory (Split-Path $t -Parent)
             Write-Pass "Launched: $t"
         }
