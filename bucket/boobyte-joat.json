@@ -1,0 +1,40 @@
+{
+    "version": "2.5.0",
+    "description": "Pure-OLED 120 Hz PC telemetry cockpit, native Windows Desktop Mini-HUD, per-app studio audio mixer, and Stream Deck host.",
+    "homepage": "https://boobyte.com/joat",
+    "license": {
+        "identifier": "Proprietary",
+        "url": "https://boobyte.com/terms"
+    },
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/BooByteStudio/JOAT-Releases/releases/download/v2.5.0/Joat.Host-2.5.0-win-x64.zip",
+            "hash": "db569c31352ee7ab4ab092126287b200c24f05e6c8c1bca1c4706a893c66e64f"
+        }
+    },
+    "bin": [
+        [
+            "Joat.Host.exe",
+            "boobyte-joat"
+        ]
+    ],
+    "shortcuts": [
+        [
+            "Joat.Host.exe",
+            "JOAT by BooByte"
+        ]
+    ],
+    "checkver": {
+        "github": "https://github.com/BooByteStudio/JOAT-Releases"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/BooByteStudio/JOAT-Releases/releases/download/v$version/Joat.Host-$version-win-x64.zip"
+            }
+        },
+        "hash": {
+            "url": "$baseurl/SHA256SUMS.txt"
+        }
+    }
+}

@@ -1,0 +1,44 @@
+{
+    "version": "1.0.0",
+    "description": "Local-first, zero-dependency release, package, and video analytics dashboard with a unified social comment inbox.",
+    "homepage": "https://boobyte.com/pulse",
+    "license": {
+        "identifier": "AGPL-3.0-only",
+        "url": "https://github.com/BooByteStudio/Pulse/blob/main/LICENSE"
+    },
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/BooByteStudio/Pulse/releases/download/v1.0.0/boobyte-pulse-1.0.0-portable.zip",
+            "hash": "ace3da51c69379cb13b1af951b32a313b60fa4ae5a8e62a64f96015bf514928c"
+        }
+    },
+    "bin": [
+        [
+            "BooByte-Pulse.cmd",
+            "boobyte-pulse-portable"
+        ]
+    ],
+    "shortcuts": [
+        [
+            "BooByte-Pulse.cmd",
+            "BooByte Pulse"
+        ]
+    ],
+    "suggest": {
+        "Node.js (>= 20.11)": "main/nodejs-lts"
+    },
+    "notes": "Portable ZIP requires Node.js >= 20.11 on PATH (or install Node via 'scoop install nodejs-lts').",
+    "checkver": {
+        "github": "https://github.com/BooByteStudio/Pulse"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/BooByteStudio/Pulse/releases/download/v$version/boobyte-pulse-$version-portable.zip"
+            }
+        },
+        "hash": {
+            "url": "$baseurl/SHA256SUMS.txt"
+        }
+    }
+}

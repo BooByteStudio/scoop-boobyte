@@ -1,0 +1,40 @@
+{
+    "version": "1.2.0",
+    "description": "Real-time 0.1 ms GPU screen-reactive Ambilight sync for Govee LAN, WLED, OpenRGB, and USB HID RGB lights on Windows 10/11.",
+    "homepage": "https://boobyte.com/firefly",
+    "license": {
+        "identifier": "Proprietary",
+        "url": "https://boobyte.com/terms"
+    },
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/BooByteStudio/FireFly-Releases/releases/download/v1.2.0/BooByteFireFly-1.2.0-win-x64.zip",
+            "hash": "dd60b5912b6cd18d2cfdde3f9ee4fa499781d78e827548c7205dc772c7b02844"
+        }
+    },
+    "bin": [
+        [
+            "BooByteFireFly.exe",
+            "boobyte-firefly"
+        ]
+    ],
+    "shortcuts": [
+        [
+            "BooByteFireFly.exe",
+            "BooByte FireFly"
+        ]
+    ],
+    "checkver": {
+        "github": "https://github.com/BooByteStudio/FireFly-Releases"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/BooByteStudio/FireFly-Releases/releases/download/v$version/BooByteFireFly-$version-win-x64.zip"
+            }
+        },
+        "hash": {
+            "url": "$baseurl/SHA256SUMS.txt"
+        }
+    }
+}

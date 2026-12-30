@@ -1,0 +1,40 @@
+{
+    "version": "1.0.1",
+    "description": "100% offline local Whisper voice dictation (Wispr Flow alternative) and zero-config Pocket Local-AI bridge for Windows and Android.",
+    "homepage": "https://boobyte.com/vox",
+    "license": {
+        "identifier": "Proprietary",
+        "url": "https://boobyte.com/terms"
+    },
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/BooByteStudio/Vox-Releases/releases/download/v1.0.1/BooByteVox-1.0.1-win-x64.zip",
+            "hash": "667caacc5033feedeed356f0e8bef1a77fd234bec692358638ad4bbb75f6bd5f"
+        }
+    },
+    "bin": [
+        [
+            "Vox.Host.exe",
+            "boobyte-vox"
+        ]
+    ],
+    "shortcuts": [
+        [
+            "Vox.Host.exe",
+            "BooByte Vox"
+        ]
+    ],
+    "checkver": {
+        "github": "https://github.com/BooByteStudio/Vox-Releases"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/BooByteStudio/Vox-Releases/releases/download/v$version/BooByteVox-$version-win-x64.zip"
+            }
+        },
+        "hash": {
+            "url": "$baseurl/SHA256SUMS.txt"
+        }
+    }
+}

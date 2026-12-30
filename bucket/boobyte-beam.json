@@ -1,0 +1,40 @@
+{
+    "version": "1.1.1",
+    "description": "Pure-OLED zero-cloud LAN file beam, Photo Vault offload, 2FA auto-catch, PC-to-PC drops, and AirPad bridge for Windows and Android.",
+    "homepage": "https://boobyte.com/beam",
+    "license": {
+        "identifier": "Proprietary",
+        "url": "https://boobyte.com/terms"
+    },
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/BooByteStudio/Beam-Releases/releases/download/v1.1.1/BooByteBeam-1.1.1-win-x64.zip",
+            "hash": "5e04b8b1752616c83e225060789b63df1d7c64e9ac207ac8e1543af553d95674"
+        }
+    },
+    "bin": [
+        [
+            "Beam.Host.exe",
+            "boobyte-beam"
+        ]
+    ],
+    "shortcuts": [
+        [
+            "Beam.Host.exe",
+            "BooByte Beam"
+        ]
+    ],
+    "checkver": {
+        "github": "https://github.com/BooByteStudio/Beam-Releases"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/BooByteStudio/Beam-Releases/releases/download/v$version/BooByteBeam-$version-win-x64.zip"
+            }
+        },
+        "hash": {
+            "url": "$baseurl/SHA256SUMS.txt"
+        }
+    }
+}
