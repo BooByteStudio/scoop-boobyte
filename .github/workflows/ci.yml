@@ -15,7 +15,8 @@ jobs:
         shell: pwsh
         run: |
           $tokens = $null; $errs = $null
-          [System.Management.Automation.Language.Parser]::ParseFile("install.ps1", [ref]$tokens, [ref]$errs) | Out-Null
+          $installPath = (Resolve-Path "install.ps1").Path
+          [System.Management.Automation.Language.Parser]::ParseFile($installPath, [ref]$tokens, [ref]$errs) | Out-Null
           if ($errs.Count -gt 0) { $errs | Format-Table; exit 1 }
           foreach ($f in Get-ChildItem bucket/*.json) {
             $j = Get-Content -Raw $f.FullName | ConvertFrom-Json
