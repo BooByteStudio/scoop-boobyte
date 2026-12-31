@@ -4,6 +4,17 @@ Official self-hosted Scoop bucket and SHA-256 verified non-admin Windows install
 
 > BooByte: programming, apps, tech news, and reviews that's scary good!
 
+## 2-Minute Plain-English Video Walkthrough
+
+[![Watch BooByte Scoop Bucket & CLI Installer 2-Minute How-To](https://i.ytimg.com/vi/knIQlw_me34/maxresdefault.jpg)](https://youtu.be/knIQlw_me34)
+
+Watch on YouTube: [Install All 5 BooByte Windows Apps in 1 Line (Scoop Bucket + SHA-256 Verified PowerShell)](https://youtu.be/knIQlw_me34)
+
+- **Step 01:** Add the official user-mode Scoop bucket (`scoop bucket add boobyte https://github.com/BooByteStudio/scoop-boobyte`) with zero admin prompts and zero registry clutter.
+- **Step 02:** Or install any BooByte app in 1 line with `irm https://boobyte.com/install.ps1 | iex` (plain, human-readable PowerShell 5.1+).
+- **Step 03:** Every portable `.zip` and Vox Whisper model is automatically SHA-256 verified before extraction and aborts immediately on any mismatch.
+- **Step 04:** Covers all 5 BooByte Windows apps (`JOAT`, `FireFly`, `Beam`, `Vox`, `Pulse`) cleanly under `%LOCALAPPDATA%\BooByte`.
+
 ## Option 1: Install via Scoop
 
 ```powershell
