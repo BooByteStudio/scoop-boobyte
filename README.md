@@ -14,8 +14,10 @@ Official self-hosted Scoop bucket and SHA-256 verified non-admin Windows install
 | **BooByte Beam** | `scoop install boobyte/boobyte-beam` | `winget install BooByte.Beam` |
 | **BooByte Vox** | `scoop install boobyte/boobyte-vox` | `winget install BooByte.Vox` |
 | **BooByte Pulse** | `scoop install boobyte/boobyte-pulse` | `npx -y boobyte-pulse` / `winget install BooByte.Pulse` |
-| **MCP Security Audit** | *(Zero-install Node CLI)* | `npx -y boobyte-mcp-audit` |
-| **ThreadDrift** | *(Zero-install Node CLI)* | `npx -y threaddrift --mcp` |
+| **MCP Security Audit** | *(Zero-install Node CLI & MCP)* | `npx -y boobyte-mcp-audit` (MCP: `npx -y boobyte-mcp-audit --mcp`) |
+| **ThreadDrift** | *(Zero-install Node CLI & MCP)* | `npx -y threaddrift --mcp` |
+
+> Full local MCP suite (**7 stdio servers / 45 live tools**, zero cloud telemetry): `https://boobyte.com/mcp`
 
 ## 2-Minute Plain-English Video Walkthrough
 

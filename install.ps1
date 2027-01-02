@@ -173,6 +173,9 @@ function Invoke-VerifiedDownload([string]$Url, [string]$DestPath, [string]$Expec
     $ProgressPreference = 'SilentlyContinue'
     try {
         Invoke-WebRequest -Uri $Url -OutFile $DestPath -UseBasicParsing
+    } catch {
+        Remove-Item -LiteralPath $DestPath -Force -ErrorAction SilentlyContinue
+        throw "Network download failed for $Label ($Url): $($_.Exception.Message). Verify HTTPS connectivity or run '.\install.ps1 -Doctor -VerifyUrls' to test release asset reachability."
     } finally {
         $ProgressPreference = $prevProgress
     }
