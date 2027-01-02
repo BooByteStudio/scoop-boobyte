@@ -1,8 +1,21 @@
-# BooByte Official Scoop Bucket & Verified Windows Bootstrapper
+# BooByte Official Scoop Bucket & Verified Windows Bootstrapper (2027)
 
-Official self-hosted Scoop bucket and SHA-256 verified non-admin Windows installer for the BooByte software suite (`https://boobyte.com`).
+Official self-hosted Scoop bucket and SHA-256 verified non-admin Windows installer for the BooByte local-first software suite (`https://boobyte.com`).
 
 > BooByte: programming, apps, tech news, and reviews that's scary good!
+
+## 2027 One-Liner Install Matrix (`scoop` / `winget` / `npx` / PowerShell)
+
+| App / CLI | Scoop (Non-Admin Portable) | Direct PowerShell / `npx` / `winget` |
+| :--- | :--- | :--- |
+| **Add Bucket (Once)** | `scoop bucket add boobyte https://github.com/BooByteStudio/scoop-boobyte` | `irm https://boobyte.com/install.ps1 \| iex` |
+| **BooByte FireFly** | `scoop install boobyte/boobyte-firefly` | `winget install BooByte.FireFly` |
+| **JOAT by BooByte** | `scoop install boobyte/boobyte-joat` | `winget install BooByte.JOAT` (MCP: `npx -y joat-mcp`) |
+| **BooByte Beam** | `scoop install boobyte/boobyte-beam` | `winget install BooByte.Beam` |
+| **BooByte Vox** | `scoop install boobyte/boobyte-vox` | `winget install BooByte.Vox` |
+| **BooByte Pulse** | `scoop install boobyte/boobyte-pulse` | `npx -y boobyte-pulse` / `winget install BooByte.Pulse` |
+| **MCP Security Audit** | *(Zero-install Node CLI)* | `npx -y boobyte-mcp-audit` |
+| **ThreadDrift** | *(Zero-install Node CLI)* | `npx -y threaddrift --mcp` |
 
 ## 2-Minute Plain-English Video Walkthrough
 
@@ -40,6 +53,18 @@ irm https://boobyte.com/install.ps1 | iex
 
 Supported `-App` values: `joat`, `firefly`, `beam`, `vox`, `pulse`, `all`.
 
+## Dry-Run Self-Diagnostics (`-Doctor` & `-VerifyUrls`)
+
+Verify all 5 manifests, `SHA256SUMS.txt` autoupdate rules, `$AppCatalog` digest parity, and live GitHub Release asset URLs with zero disk writes:
+
+```powershell
+# Offline manifest + SHA-256 parity doctor (JSON output supported via -Json):
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -Doctor
+
+# Also verify live HTTP 200 reachability across all 5 GitHub Release ZIPs:
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -Doctor -VerifyUrls
+```
+
 ### Supply-Chain Safeguards
 
 1. **Readable Source:** Plain PowerShell 5.1+ source with zero obfuscation or encoded commands.
@@ -56,3 +81,5 @@ Supported `-App` values: `joat`, `firefly`, `beam`, `vox`, `pulse`, `all`.
 | `boobyte-beam` | BooByte Beam | `1.1.1` | `Proprietary` | `https://boobyte.com/beam` |
 | `boobyte-vox` | BooByte Vox | `1.0.1` | `Proprietary` | `https://boobyte.com/vox` |
 | `boobyte-pulse` | BooByte Pulse | `1.0.0` | `AGPL-3.0-only` | `https://boobyte.com/pulse` |
+
+Copyright (c) 2026-2027 BooByte LLC. Bucket definitions MIT licensed; see per-app manifests for software license terms.

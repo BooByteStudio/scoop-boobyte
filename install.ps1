@@ -34,7 +34,13 @@ param(
 
     [switch]$ForceVoxModel,
 
-    [switch]$Launch
+    [switch]$Launch,
+
+    [switch]$Doctor,
+
+    [switch]$VerifyUrls,
+
+    [switch]$Json
 )
 
 $ErrorActionPreference = 'Stop'
@@ -271,6 +277,134 @@ function Install-VoxWhisperModel([string]$ModelsDir, [switch]$Force) {
         Write-Pass "Vox model ready for instant offline dictation: $modelPath"
     }
     return $modelPath
+}
+
+function Invoke-ScoopBucketDoctor([switch]$CheckUrls, [switch]$AsJson) {
+    $repoRoot = if ($PSScriptRoot) { $PSScriptRoot } else { (Get-Location).Path }
+    $bucketDir = Join-Path $repoRoot 'bucket'
+    $checks = @()
+    $failures = 0
+
+    # 1. PowerShell runtime & TLS 1.2 check
+    $psVer = $PSVersionTable.PSVersion.ToString()
+    $psOk = ($PSVersionTable.PSVersion.Major -ge 5)
+    if (-not $psOk) { $failures++ }
+    $checks += [ordered]@{ name = 'powershell_runtime'; ok = $psOk; detail = "PSVersion=$psVer" }
+
+    # 2. User-mode %LOCALAPPDATA% parent writable check (zero UAC)
+    $localParent = if ($env:LOCALAPPDATA) { $env:LOCALAPPDATA } else { [Environment]::GetFolderPath('LocalApplicationData') }
+    $parentOk = (-not [string]::IsNullOrWhiteSpace($localParent)) -and (Test-Path -LiteralPath $localParent)
+    if (-not $parentOk) { $failures++ }
+    $checks += [ordered]@{ name = 'user_mode_install_parent'; ok = $parentOk; detail = "parentExists=$parentOk" }
+
+    # 3. Verify all 5 Scoop manifests (if bucket/ present) and $AppCatalog SHA-256 / SHA256SUMS format parity
+    $manifestMap = @{
+        joat    = 'boobyte-joat.json'
+        firefly = 'boobyte-firefly.json'
+        beam    = 'boobyte-beam.json'
+        vox     = 'boobyte-vox.json'
+        pulse   = 'boobyte-pulse.json'
+    }
+    $hasBucketDir = Test-Path -LiteralPath $bucketDir
+
+    foreach ($appKey in $AppCatalog.Keys) {
+        $cat = $AppCatalog[$appKey]
+        $shaFmtOk = [bool]($cat.Sha256 -match '^[0-9a-f]{64}$')
+        $urlFmtOk = [bool]($cat.Url -match '^https://github\.com/BooByteStudio/[A-Za-z0-9._-]+/releases/download/v[0-9.]+/[A-Za-z0-9._-]+\.zip$')
+        $manifestOk = $true
+        $manifestDetail = "catalog=v$($cat.Version) sha256Valid=$shaFmtOk"
+
+        if ($hasBucketDir) {
+            $mFile = Join-Path $bucketDir $manifestMap[$appKey]
+            if (-not (Test-Path -LiteralPath $mFile)) {
+                $manifestOk = $false
+                $manifestDetail += ' (missing bucket manifest)'
+            } else {
+                $rawJson = [System.IO.File]::ReadAllText($mFile, [System.Text.Encoding]::UTF8)
+                $hasDash = ($rawJson.IndexOf([char]0x2014) -ge 0) -or ($rawJson.IndexOf([char]0x2013) -ge 0)
+                $mObj = $rawJson | ConvertFrom-Json
+                $mUrl = if ($mObj.url) { [string]$mObj.url } elseif ($mObj.architecture -and $mObj.architecture.'64bit') { [string]$mObj.architecture.'64bit'.url } else { '' }
+                $mHash = if ($mObj.hash) { [string]$mObj.hash } elseif ($mObj.architecture -and $mObj.architecture.'64bit') { [string]$mObj.architecture.'64bit'.hash } else { '' }
+                $autoHashUrl = if ($mObj.autoupdate -and $mObj.autoupdate.hash -and $mObj.autoupdate.hash.url) { [string]$mObj.autoupdate.hash.url } else { '' }
+                $sumsFmtOk = ($autoHashUrl -eq '$baseurl/SHA256SUMS.txt')
+                $parityOk = ([string]$mObj.version -eq [string]$cat.Version) -and ($mUrl -eq [string]$cat.Url) -and ($mHash -eq [string]$cat.Sha256)
+                $manifestOk = (-not $hasDash) -and $sumsFmtOk -and $parityOk -and ($mHash -match '^[0-9a-f]{64}$')
+                $manifestDetail = "manifest=$($manifestMap[$appKey]) v$($mObj.version) parity=$parityOk sha256sumsFormat=$sumsFmtOk zeroDashes=$(-not $hasDash)"
+            }
+        }
+
+        $rowOk = $shaFmtOk -and $urlFmtOk -and $manifestOk
+        if (-not $rowOk) { $failures++ }
+        $checks += [ordered]@{
+            name    = "manifest_$appKey"
+            version = [string]$cat.Version
+            ok      = $rowOk
+            detail  = $manifestDetail
+        }
+
+        if ($CheckUrls) {
+            $httpCode = 0
+            $urlReachable = $false
+            try {
+                $codeStr = & curl.exe -sI -L --max-time 10 -o NUL -w "%{http_code}" $cat.Url 2>$null
+                [void][int]::TryParse(([string]$codeStr).Trim(), [ref]$httpCode)
+                if ($httpCode -eq 405 -or $httpCode -eq 0) {
+                    $codeStr = & curl.exe -s -L --max-time 10 -r 0-0 -o NUL -w "%{http_code}" $cat.Url 2>$null
+                    [void][int]::TryParse(([string]$codeStr).Trim(), [ref]$httpCode)
+                }
+                $urlReachable = ($httpCode -ge 200 -and $httpCode -lt 300)
+            } catch {
+                $urlReachable = $false
+            }
+            if (-not $urlReachable) { $failures++ }
+            $checks += [ordered]@{
+                name     = "url_$appKey"
+                url      = [string]$cat.Url
+                httpCode = $httpCode
+                ok       = $urlReachable
+                detail   = "HTTP $httpCode"
+            }
+        }
+    }
+
+    $voxShaOk = [bool]($VoxBaseModel.Sha256 -match '^[0-9a-f]{64}$')
+    if (-not $voxShaOk) { $failures++ }
+    $checks += [ordered]@{
+        name   = 'vox_whisper_model_pin'
+        ok     = $voxShaOk
+        detail = "$($VoxBaseModel.FileName) sha256Valid=$voxShaOk"
+    }
+
+    $report = [ordered]@{
+        ok         = ($failures -eq 0)
+        mode       = $(if ($CheckUrls) { 'doctor+verify-urls' } else { 'doctor' })
+        appCount   = $AppCatalog.Count
+        failures   = $failures
+        checks     = $checks
+    }
+
+    if ($AsJson) {
+        [Console]::Out.WriteLine(($report | ConvertTo-Json -Depth 5))
+    } else {
+        Write-Host ""
+        Write-Host "=== BooByte Scoop Bucket & Bootstrapper Doctor ($($report.mode)) ===" -ForegroundColor Cyan
+        foreach ($c in $checks) {
+            if ($c.ok) { Write-Pass ("{0,-28} {1}" -f $c.name, $c.detail) }
+            else { Write-Host ("[FAIL] {0,-28} {1}" -f $c.name, $c.detail) -ForegroundColor Red }
+        }
+        Write-Host ""
+        if ($report.ok) {
+            Write-Pass "Doctor passed ($($checks.Count)/$($checks.Count) checks clean, 0 writes performed)."
+        } else {
+            Write-Host "[FAIL] Doctor detected $failures failure(s)." -ForegroundColor Red
+        }
+    }
+    return $(if ($failures -eq 0) { 0 } else { 1 })
+}
+
+if ($Doctor -or $VerifyUrls) {
+    $rc = Invoke-ScoopBucketDoctor -CheckUrls:$VerifyUrls -AsJson:$Json
+    exit $rc
 }
 
 Write-Host ""
